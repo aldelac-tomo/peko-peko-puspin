@@ -31,6 +31,19 @@ footer{margin-top:30px;opacity:.75;font-size:13px}
 <h1>Neko Flap Trilogy</h1>
 <p class="sub">Three angel cat adventures · by Puspin Kaibigan</p>
 <p style="margin:-14px 0 24px"><a href="movies/" style="display:inline-block;background:#fff8ee;color:#7a4ad8;text-decoration:none;font:400 19px 'Lilita One',sans-serif;padding:8px 18px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.3)">🎬 Watch the movies</a></p>
+<p style="margin:-10px 0 24px"><button id="ctB" type="button" style="background:#fff8ee;color:#d9663a;border:0;cursor:pointer;font:400 19px 'Lilita One',sans-serif;padding:8px 18px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.3)">💌 Contact the dev</button></p>
+<div id="ctM" hidden style="position:fixed;inset:0;background:rgba(10,6,30,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9">
+ <div role="dialog" aria-modal="true" aria-labelledby="ctH" style="background:#fff8ee;color:#3a2a4a;max-width:420px;width:100%;border-radius:20px;padding:22px 22px 18px;text-align:left;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:90vh;overflow:auto">
+  <h2 id="ctH" style="margin:0 0 12px;font:400 26px 'Lilita One',sans-serif;color:#7a4ad8;text-align:center">💌 Message from the dev</h2>
+  <p style="margin:0 0 10px;line-height:1.5">This story is a work of fiction, but the cats are real and, as of writing, are alive. 🐾</p>
+  <p style="margin:0 0 10px;line-height:1.5">Stories and characters are original; gameplay, code, and UI were created with the assistance of AI.</p>
+  <p style="margin:0 0 10px;line-height:1.5">The dev is really not that much of an artist. He tried to draw cats, but he'd rather stick to the code and story. 🤣 So that part is open for collab or commission.</p>
+  <p style="margin:0 0 16px;line-height:1.5">Just send a message for any feedback, suggestions, or pitches. :)</p>
+  <a href="https://github.com/aldelac-tomo/neko-flap/issues/new" target="_blank" rel="noopener" style="display:block;text-align:center;background:#7a4ad8;color:#fff;text-decoration:none;font:400 19px 'Lilita One',sans-serif;padding:10px;border-radius:14px;margin-bottom:8px">✉️ Send a message</a>
+  <button id="ctX" type="button" style="display:block;width:100%;background:none;border:0;color:#7a4ad8;font:16px sans-serif;padding:8px;cursor:pointer;text-decoration:underline">Close</button>
+ </div>
+</div>
+<script>(()=>{const m=document.getElementById('ctM');document.getElementById('ctB').onclick=()=>{m.hidden=false};document.getElementById('ctX').onclick=()=>{m.hidden=true};m.onclick=e=>{if(e.target===m)m.hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape')m.hidden=true})})();</script>
 <div class="grid">
  <a class="card" href="nf1/"><img src="cover1.png" alt="Neko Flap cover"><div class="info"><b>Neko Flap</b><i>Part 1 · The Wish</i><span class="tag">Portrait</span><p>Four hungry cats get magic powers and hunt four relics across Japan to wake a dragon who can grant one wish.</p><span class="play">Play</span></div></a>
  <a class="card" href="nf2/"><img src="cover2.png" alt="Neko Flap 2 cover"><div class="info"><b>Neko Flap 2</b><i>Part 2 · The Grudge Cat</i><span class="tag">Landscape</span><p>A grudge cat kidnaps Amo. Win back the stolen powers from Philippine folklore creatures, then show him love.</p><span class="play">Play</span></div></a>

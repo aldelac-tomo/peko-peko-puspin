@@ -11,7 +11,7 @@ Three angel cat adventures by **Puspin Kaibigan**.
 | Game | Style | Link |
 |---|---|---|
 | Part 1 · The Wish | Flapping, portrait | [nf1/](https://pekopekopuspin.com/nf1/) |
-| Part 2 · The Grudge Cat | Side-scrolling shooter, landscape | Coming soon ([trailer](https://pekopekopuspin.com/nf2/?movie=lore)) |
+| Part 2 · The Grudge Cat | Side-scrolling shooter, landscape | Coming soon |
 
 Story and Gameplay: Puspin Kaibigan · Developed with Claude
 

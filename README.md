@@ -1,4 +1,8 @@
-# Neko Flap Trilogy
+# Peko Peko Puspin
+
+*Once I was a hungry puspin, but now I am an angel fighting to save the Meowiverse.*
+
+An angel cat trilogy. The three games were first released as the Neko Flap series.
 
 Three angel cat adventures by **Puspin Kaibigan**.
 

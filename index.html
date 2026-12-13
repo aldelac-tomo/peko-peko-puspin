@@ -24,6 +24,7 @@ a.card img{width:100%;aspect-ratio:1;display:block;object-fit:cover}
 .play{display:inline-block;background:#ff7a2f;color:#fff;font:400 18px "Lilita One",sans-serif;padding:8px 18px;border-radius:12px;box-shadow:0 4px 0 #b84a12}
 .tag{display:inline-block;font-size:12px;background:#efe4ff;color:#5a3aa8;border-radius:8px;padding:1px 8px;margin-left:6px;font-weight:800}
 footer{margin-top:30px;opacity:.75;font-size:13px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -34,6 +35,7 @@ footer{margin-top:30px;opacity:.75;font-size:13px}
  <a class="card" href="nf2/"><img src="cover2.png" alt="Neko Flap 2 cover"><div class="info"><b>Neko Flap 2</b><i>Part 2 · The Grudge Cat</i><span class="tag">Landscape</span><p>A grudge cat kidnaps Amo. Win back the stolen powers from Philippine folklore creatures, then show him love.</p><span class="play">Play</span></div></a>
  <a class="card" href="nf3/"><img src="cover3.png" alt="Neko Flap 3 cover"><div class="info"><b>Neko Flap 3</b><i>Part 3 · Siren Synthilla</i><span class="tag">Portrait · Preview</span><p>Amo rides Attar into space to rescue the angel cats from the singing Sirens and bring every cat home.</p><span class="play">Play</span></div></a>
 </div>
-<footer>Story and Gameplay: Puspin Kaibigan · Developed with Claude<br>To all cats, may you find a safe haven. ♥<br><span style="opacity:.8">© 2026 Puspin Kaibigan. All rights reserved.</span></footer>
+<footer>Story and Gameplay: Puspin Kaibigan · Developed with Claude<br>To all cats, may you find a safe haven. ♥<br><span id="cpy" style="opacity:.8;cursor:default;user-select:none">© 2026 Puspin Kaibigan. All rights reserved.</span><span id="devl" hidden style="display:block;margin-top:10px"><a href="nf1-dev/" style="color:#ffd23f;margin:0 10px">Dev 1</a><a href="nf2-dev/" style="color:#ffd23f;margin:0 10px">Dev 2</a></span></footer>
+<script>(()=>{let n=0,t=0;document.getElementById('cpy').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n>=5){document.getElementById('devl').hidden=false}})})();</script>
 </body>
 </html>

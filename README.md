@@ -10,9 +10,9 @@ Three angel cat adventures by **Puspin Kaibigan**.
 
 | Game | Style | Link |
 |---|---|---|
-| Neko Flap · The Wish | Flapping, portrait | [nf1/](https://aldelac-tomo.github.io/neko-flap/nf1/) |
-| Neko Flap 2 · The Grudge Cat | Side-scrolling shooter, landscape | [nf2/](https://aldelac-tomo.github.io/neko-flap/nf2/) |
-| Neko Flap 3 · Siren Synthilla | Vertical shooter, portrait (preview) | [nf3/](https://aldelac-tomo.github.io/neko-flap/nf3/) |
+| Part 1 · The Wish | Flapping, portrait | [nf1/](https://aldelac-tomo.github.io/neko-flap/nf1/) |
+| Part 2 · The Grudge Cat | Side-scrolling shooter, landscape | [nf2/](https://aldelac-tomo.github.io/neko-flap/nf2/) |
+| Part 3 · Siren Synthilla | Vertical shooter, portrait (preview) | [nf3/](https://aldelac-tomo.github.io/neko-flap/nf3/) |
 
 Story and Gameplay: Puspin Kaibigan · Developed with Claude
 

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gavin's World of Powers</title>
+<meta name="claude:search" content="A story and battle game set in a world where everyone awakens one of ten colored powers. You name your hero, who awakens the forbidden black power Hollow, and fight the ten color leaders in turn-based battles. Each leader awakens mid-fight. Similar to a Pokemon or Naruto style RPG gamebook.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#e9eaee;--card:#f8f8fa;--ink:#17171c;--muted:#5d5d6b;--line:#cfd0d9;--btn:#17171c;--btnt:#f8f8fa;--bad:#b3372f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121218;--card:#1c1c25;--ink:#ececf1;--muted:#9a9aab;--line:#33333f;--btn:#ececf1;--btnt:#121218;--bad:#e5786f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121218;--card:#1c1c25;--ink:#ececf1;--muted:#9a9aab;--line:#33333f;--btn:#ececf1;--btnt:#121218;--bad:#e5786f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,sans-serif;font-size:16px;line-height:1.6}
+main{max-width:620px;margin:0 auto;padding:22px 18px 48px}
+h1{font-size:2.1rem;line-height:1.1;margin:18px 0 6px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.3rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.dots{display:flex;gap:7px;align-items:center;margin-bottom:6px}
+.dots i{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:block}
+.dots b{width:26px;height:26px;border-radius:50%;background:#000;border:2px solid var(--ink);margin-left:8px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 18%,transparent)}}
+@media (prefers-reduced-motion:reduce){.dots b{animation:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.card p{margin:0 0 12px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin:10px 0 12px}
+.stats b{color:var(--ink)}
+.opts{display:grid;gap:10px;margin-top:14px}
+button,input{font:600 .95rem Sora,system-ui,sans-serif}
+button{padding:13px 14px;border-radius:10px;border:1px solid var(--btn);background:var(--btn);color:var(--btnt);text-align:left;cursor:pointer;min-height:48px}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{display:flex;gap:8px;align-items:center;font-size:.85rem}
+.sw{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;transition:width .35s}
+.row{display:flex;justify-content:space-between;font-size:.85rem}
+.intent{color:var(--bad);margin:2px 0 12px;font-size:.9rem}
+.log{font-size:.88rem;color:var(--muted);margin:10px 0;min-height:3.4em}
+.log div:first-child{color:var(--ink)}
+.acts button{text-align:center;padding:11px 6px;font-size:.88rem}
+.acts small{display:block;font-weight:400;opacity:.8;font-size:.72rem}
+.grid button.lane{min-height:120px;justify-content:center;text-align:center;display:block;padding-top:18px}
+.grid button.core{justify-content:center}
+.rock{position:absolute;top:-30px;font-size:1.6rem;pointer-events:none;animation:fall 1s linear forwards}
+@keyframes fall{to{transform:translateY(320px)}}
+.scn{position:relative;overflow:hidden;height:120px;border-radius:12px;margin:6px 0 12px;background:linear-gradient(120deg,var(--h),color-mix(in srgb,var(--h) 20%,var(--bg)),var(--h));background-size:200% 100%;animation:shift 8s ease-in-out infinite alternate}
+.scn b{position:absolute;left:14px;bottom:10px;color:var(--t);z-index:1}
+.scn .p{position:absolute;font-size:1.3rem;opacity:0;animation-timing-function:linear;animation-iteration-count:infinite;pointer-events:none}
+.p.up{animation-name:pUp}.p.down{animation-name:pDown}.p.drift{animation-name:pDrift}.p.flash{animation-name:pFlash}
+@keyframes shift{to{background-position:100% 0}}
+@keyframes pUp{0%{transform:translateY(40px);opacity:0}20%{opacity:.9}100%{transform:translateY(-130px);opacity:0}}
+@keyframes pDown{0%{transform:translateY(-40px);opacity:0}20%{opacity:.9}100%{transform:translateY(140px);opacity:0}}
+@keyframes pDrift{0%{transform:translateX(-40px);opacity:0}30%{opacity:.8}100%{transform:translateX(90px);opacity:0}}
+@keyframes pFlash{0%,60%,100%{opacity:0;transform:scale(.6)}65%,75%{opacity:1;transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){.stg *{animation:none!important}.stg .p{display:none}.mv,.mvn{display:none}}
+@media (prefers-reduced-motion:reduce){.rr,.rrf,.hp1,.hp2,.hpp,.dom,.bfl,.sixe{display:none}}
+input[type=checkbox]{width:auto;margin-right:8px}
+select{width:100%;font:600 .85rem Sora,system-ui,sans-serif;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hp1,.hp2,.hpp{width:26px;height:26px;border-radius:50%;top:42%}
+.hp1{background:radial-gradient(#cfe0ff,#3a78d6);box-shadow:0 0 16px #3a78d6;animation:h1 1s ease-in forwards}
+.hp2{background:radial-gradient(#ffd0d0,#e03a3a);box-shadow:0 0 16px #e03a3a;animation:h2 1s ease-in forwards}
+@keyframes h1{0%{left:12%;opacity:1}50%{left:50%;opacity:1}51%,100%{left:50%;opacity:0}}
+@keyframes h2{0%{left:88%;opacity:1}50%{left:50%;opacity:1}51%,100%{left:50%;opacity:0}}
+.hpp{left:50%;width:10px;height:10px;opacity:0;background:radial-gradient(#fff 10%,#b060ff 40%,#5a1fbf);box-shadow:0 0 30px 10px #a050ff;animation:hpp 1.4s .5s ease-out forwards}
+@keyframes hpp{0%{opacity:1;width:10px;height:10px;left:50%}40%{width:60px;height:60px;left:50%;opacity:1}100%{left:72%;width:150px;height:150px;opacity:0}}
+.dom{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff 0,#111 12%,#000 60%);opacity:0;animation:dm 2.2s 1s ease-in-out forwards;pointer-events:none}
+@keyframes dm{20%,80%{opacity:.92}100%{opacity:0}}
+.bfl{position:absolute;left:72%;top:42%;width:120px;height:14px;background:#000;box-shadow:0 0 0 3px #e11,0 0 24px 8px #e11;transform:translate(-50%,-50%) rotate(-25deg) scaleX(0);animation:bf .45s ease-out forwards;pointer-events:none}
+@keyframes bf{40%{transform:translate(-50%,-50%) rotate(-25deg) scaleX(1)}100%{transform:translate(-50%,-50%) rotate(-25deg) scaleX(1.2);opacity:0}}
+.sixe{position:absolute;inset:0;background:radial-gradient(circle,#9ff6ff88,transparent 60%);animation:sx 1s ease-out forwards;pointer-events:none}@keyframes sx{to{opacity:0}}
+.rred{position:absolute;left:72%;top:22%;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(#fff 10%,#ff4d4d 45%,#b3201f);box-shadow:0 0 22px 6px #ff4d4d;animation:rrp 1s ease-in-out infinite alternate;pointer-events:none}
+@keyframes rrp{to{box-shadow:0 0 34px 12px #ff4d4d;width:50px;height:50px}}
+.rr{position:absolute;left:72%;top:42%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:5px solid #ff4d4d;box-shadow:0 0 18px #ff4d4d;animation:rrb .8s ease-out forwards;pointer-events:none}
+@keyframes rrb{to{width:240px;height:240px;opacity:0}}
+.rred::before,.rred::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #ff8a8a;animation:rro 1.6s ease-out infinite}
+.rred::after{animation-delay:.8s}@keyframes rro{to{transform:scale(3);opacity:0}}
+.rr::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:4px solid #fff;animation:rrb2 .8s .15s ease-out forwards}@keyframes rrb2{to{opacity:0}}
+.rrf{position:absolute;inset:0;background:radial-gradient(circle at 72% 42%,#fff,#ff4d4d 40%,transparent 70%);opacity:0;animation:rrf .5s ease-out;pointer-events:none}@keyframes rrf{20%{opacity:.8}to{opacity:0}}
+.mv,.bhole{position:absolute;transform:translate(-50%,-50%);pointer-events:none;display:block}
+.slash{width:90px;height:6px;border-radius:3px;background:#fff;box-shadow:0 0 12px #fff;transform:translate(-50%,-50%) rotate(-35deg) scaleX(0);animation:sl2 .5s ease-out forwards}
+@keyframes sl2{30%{transform:translate(-50%,-50%) rotate(-35deg) scaleX(1);opacity:1}100%{transform:translate(-50%,-50%) rotate(-35deg) scaleX(1.2);opacity:0}}
+.shield{width:20px;height:20px;border-radius:50%;border:4px solid #7fd4ff;box-shadow:0 0 16px #7fd4ff;animation:sh .7s ease-out forwards}
+@keyframes sh{to{width:110px;height:110px;opacity:0}}
+.orb{width:12px;height:12px;border-radius:50%;background:#000;box-shadow:0 0 10px 3px #a070ff;left:72%;opacity:0;animation:ob .7s ease-in forwards}
+@keyframes ob{0%{left:72%;opacity:1}100%{left:30%;opacity:0}}
+.burst{width:20px;height:20px;border-radius:50%;background:radial-gradient(#000 50%,#7a3cff);box-shadow:0 0 0 3px #fff;animation:bu .7s ease-out forwards}
+.echo{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 18px var(--c);animation:bu .7s ease-out forwards}
+@keyframes bu{to{width:150px;height:150px;opacity:0}}
+.bhole{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#000 38%,transparent 41%),conic-gradient(#3a78d6,#7fb4ff,#000,#3a78d6);box-shadow:0 0 18px #3a78d6;animation:bhs 2s linear infinite}
+@keyframes bhs{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.bhole.big{width:80px;height:80px;animation:bhs .8s linear 1,bhf .8s ease-out forwards}
+@keyframes bhf{to{opacity:0;width:170px;height:170px}}
+.mvn{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-weight:800;font-size:1.1rem;color:#fff;-webkit-text-stroke:5px #10242f;paint-order:stroke fill;white-space:nowrap;animation:mn2 .9s ease-out forwards}
+@keyframes mn2{from{transform:translate(-50%,10px);opacity:0}30%{opacity:1}to{transform:translate(-50%,-8px);opacity:0}}
+.stg{position:relative;overflow:hidden;border-radius:14px;margin:6px 0 12px}
+.stg .p{position:absolute;font-size:1.3rem;opacity:0;animation-timing-function:linear;animation-iteration-count:infinite;pointer-events:none}
+.g{fill:var(--g)}
+.lab{position:absolute;left:12px;top:10px;font-weight:800;font-size:.8rem;color:#fff;-webkit-text-stroke:4px #10242f;paint-order:stroke fill}
+.cap{position:absolute;left:10px;right:10px;top:13%;text-align:center;font-weight:800;font-size:1.45rem;line-height:1.25;color:#fff;-webkit-text-stroke:6px #10242f;paint-order:stroke fill}
+.bob{animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.glow{filter:drop-shadow(0 0 6px var(--h));animation:glw 1.6s ease-in-out infinite alternate}@keyframes glw{to{opacity:.65}}
+.flick{animation:flk .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}@keyframes flk{to{transform:scaleY(1.2)}}
+.aura{animation:au 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes au{to{transform:scale(1.25);opacity:.5}}
+.beam{animation:bm 4s ease-in-out infinite alternate}@keyframes bm{to{opacity:.12}}
+.moon{animation:mn 6s ease-in-out infinite alternate}@keyframes mn{to{transform:translateY(6px)}}
+.cl{animation:cld 14s ease-in-out infinite alternate}@keyframes cld{to{transform:translateX(70px)}}
+.slide{animation:sl 5s ease-in-out infinite alternate}@keyframes sl{to{transform:translateX(-20px)}}
+.tail{animation:tl 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom left}@keyframes tl{to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.rock{display:none}}
+</style>
+</head>
+<body>
+<main><a href="../" style="display:inline-block;font-size:.85rem;color:var(--muted);text-decoration:none;margin-bottom:4px">← Back to Peko Peko Puspin</a><div id="app"></div></main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const esc=s=>s.replace(/[<>&"'`]/g,"").trim();
+const L=[
+["Garnet","Red","#d23b3b","energy","Gems"],
+["Cinder","Orange","#e8812a","fire","Great Fire"],
+["Volt","Yellow","#e0b800","lightning","God"],
+["Fern","Green","#3fa05a","plants","Emerald (Gem II)"],
+["Marin","Blue","#3a78d6","water","Lapse Blue"],
+["Venom","Purple","#8a4fc4","poison","Great Poison"],
+["Rose","Pink","#e86aa6","love","Stronger Love"],
+["Bram","Brown","#8a5a3a","dirt","Wood and Mud"],
+["Lumen","White","#f4f4f4","light","Blindness"],
+["Slate","Grey","#8b949e","steel","Stones"]];
+let S;
+function fresh(){S={name:"Ash",hp:20,max:20,comp:"",dr:3,done:[],last:"",b:null,sc:-1}}
+const SC=[
+{t:()=>["Today every child in the world awakens a power. There are ten colors and ten leaders, one leader for each color.","Your friends Jake and Lily stand beside you in line. Jake’s stone flares Orange: fire. Lily’s glows Pink: love.","Then the stone is held out to you, "+S.name+"."],c:()=>[{l:"Touch the stone",n:1}]},
+{t:()=>["The stone goes dark. Not Grey, not Brown. Black. A voice in the crowd whispers one word: Hollow.","A power with no color can swallow the others. All ten leaders rise at once. By sunset, every one of them has marked you."],c:()=>[{l:"Run",n:2}]},
+{t:()=>["You bolt for the gate. Jake and Lily catch up, panting. Both are willing to risk everything for you, but the road is narrow.","Who do you let lead the way?"],c:()=>[{l:"Jake’s rope bridge (+5 max health)",comp:"Jake"},{l:"Lily’s hidden path (+1 Hollow Drain)",comp:"Lily"}]},
+{t:()=>[S.comp+" leads you into the wild. Behind you the ten leaders are closing in, and you can’t run forever.","Hollow hums in your chest. It wants to meet them."],c:()=>[{l:"Choose a road",n:4}]}
+];
+function stats(){return `<div class="stats"><span>Health <b>${ADM&&AP.inf?"∞":S.hp+"/"+S.max}</b></span><span>Powers absorbed <b>${S.done.length}/10</b></span><span>Ally <b>${S.comp||"none"}</b></span></div>`}
+const dots=()=>`<div class="dots">${L.map(x=>`<i style="background:${x[2]}"></i>`).join("")}<b title="Hollow"></b></div>`;
+function intent(e){
+  const r=R(1,10);
+  e.i=e.awake?(r<=5?"attack":r<=9?"heavy":"brace"):(r<=6?"attack":r<=8?"heavy":"brace");
+}
+function startBattle(k){
+  const d=S.done.length,x=L[k];
+  const e={k,name:x[0],col:x[1],hex:x[2],pw:x[3],aw:x[4],hp:14+3*d,atk:3+Math.floor(d/2),awake:false};
+  e.max=e.hp;intent(e);
+  S.mv=null;S.kb=false;S.em=null;S.b={e,dr:S.dr,echo:S.done.length>0,end:null,log:[`${x[0]} of ${x[1]} steps from the ${x[3]} haze. “Hollow. You end here.”`]};
+  render();
+}
+function act(a){
+  const b=S.b,e=b.e;let g=false,o=[];
+  S.em=null;S.dodge=false;const h0=e.hp;const ec=(L.find(z=>z[4]===S.last)||[])[2]||"#fff";
+  S.mv=({strike:{k:"strike",n:"Strike"},guard:{k:"guard",n:"Guard"},drain:{k:"drain",n:S.void?"Void Drain":"Hollow Drain"},echo:{k:S.void?"burst":"echo",n:S.void?"Void Burst":"Echo: "+(S.last==="Gems"?"Reversal Red":S.last),c:ec,bh:S.last==="Lapse Blue"&&!S.void,rr:S.last==="Gems"&&!S.void}})[a]||null;
+  if(a==="strike"){let d=(S.void?R(8,12):R(4,6))+(S.void?S.vb||0:0);if(S.kb){d=Math.ceil(d/2);S.kb=false;o.push("Knocked back: the strike is weakened.")}if(e.i==="brace"){d=Math.ceil(d/2);o.push(`The ${e.pw} shields ${e.name}. ${d} damage.`)}else o.push(`You strike for ${d}.`);e.hp-=d}
+  else if(a==="guard"){g=true;S.hp=Math.min(S.max,S.hp+(S.void?3:1));o.push("You brace and steady yourself.")}
+  else if(a==="drain"){if(b.dr<1)return;b.dr--;const dd=(S.void?12:6)+(S.void?S.vb||0:0),hh=S.void?6:3;e.hp-=dd;S.hp=Math.min(S.max,S.hp+hh);o.push(`${S.void?"Void":"Hollow"} drinks the power: ${dd} damage, you heal ${hh}.`)}
+  else if(a==="echo"){if(!b.echo)return;b.echo=false;const xx=(S.void?16:9)+(S.void?S.vb||0:0);e.hp-=xx;o.push(S.void?`Void Burst: ${xx} damage.`:`Echo of ${S.last}: ${xx} damage.`)}
+  if(MX[a])MX[a](b,e,o);
+  if(S.six&&e.hp<h0)e.hp=h0-Math.round((h0-e.hp)*1.5);
+  if(e.hp<=0){e.hp=0;b.end="win";b.log=[`${e.name} falls. Hollow drinks the ${e.aw}.`];render();return}
+  if(!e.awake&&e.hp<=e.max/2){e.awake=true;e.atk+=2;o.push(`${e.name} awakens: ${e.aw}!`+(e.aw==="Lapse Blue"?" A black hole tears open above her.":e.aw==="Gems"?" Reversal Red begins, and space itself swells to bursting.":""))}
+  if(e.stun>0){e.stun--;o.push(`${e.name} is stunned and loses its turn.`)}else if(e.i==="brace")o.push(`${e.name} hides behind the ${e.awake?e.aw:e.pw}.`);
+  else{let d=e.i==="heavy"?e.atk+3:e.atk+R(0,1);if(g)d=e.i==="heavy"?Math.ceil(d/2):0;if(S.dodge)d=0;if(S.six)d=Math.ceil(d*.4);S.hp-=d;o.push(d?`It hits you for ${d}.`:"You block the attack.");if(e.i==="heavy"&&e.awake&&e.aw==="Gems"){S.em="rr";if(!g&&!S.dodge){S.kb=true;o.push("Space explodes outward and hurls you backward. Your next Strike is weakened.")}else o.push("Your guard holds as space bursts around you.")}}
+  if(ADM&&AP.inf)S.hp=S.max;
+  if(S.hp<=0){S.hp=0;b.end="lose";b.log=[e.k===-1?"The God of the Underworld laughs. You fall.":"The colors close in. You fall."];render();return}
+  intent(e);b.log=o;render();
+}
+function render(){
+  const app=document.getElementById("app");
+  if(S.sc>=10&&!S.b){bossView();return}
+  if(S.sc===-2){admView();return}
+  if(S.sc===-1){
+    app.innerHTML=`${dots()}<h1>World of Powers</h1><p class="sub">Ten colors. Ten leaders. One hero with no color.</p><div class="card"><p>Name your hero:</p><input id="nm" maxlength="16" placeholder="Ash" aria-label="Hero name"><div class="opts"><button data-a="begin">Begin</button><button class="alt" data-a="boss">Boss mode: the dark hole</button><button class="alt" data-a="adm">Admin panel${ADM?"":" (locked)"}</button></div></div>`;return;
+  }
+  if(S.b){
+    const b=S.b,e=b.e,IT={attack:"lashes out",heavy:"gathers its power for a crushing strike",brace:"prepares to defend"};
+    let h=`${dots()}${band(e.hex,e.k===-1?"The Underworld":LS[e.k][0],e.k===-1?"god":LK[e.k],"",{mv:S.mv,bh:e.awake&&e.aw==="Lapse Blue",rr:e.awake&&e.aw==="Gems",em:S.em,gj:S.gj>Date.now()})}<h2>${e.k===-1?e.name:e.name+" of "+e.col}</h2><div class="sub">${e.awake?"Awakened: "+e.aw:"Power: "+e.pw}</div><div class="card">`;
+    h+=`<div class="row"><span>${e.name}</span><span>${e.hp}/${e.max}</span></div><div class="bar"><i style="width:${e.hp/e.max*100}%;background:${e.hex};outline:1px solid var(--line)"></i></div>`;
+    if(!b.end)h+=`<div class="intent">${e.name} ${e.awake&&e.aw==="Lapse Blue"?{attack:"pulls you toward the black hole",heavy:"opens a black hole to swallow you",brace:"bends light around herself"}[e.i]:e.awake&&e.aw==="Gems"?{attack:"hurls raw energy",heavy:"squeezes space until it bursts (Reversal Red)",brace:"wraps itself in gem armor"}[e.i]:IT[e.i]}.</div>`;
+    h+=`<div class="row"><span>${S.name}</span><span>${S.hp}/${S.max}</span></div><div class="bar"><i style="width:${S.hp/S.max*100}%;background:var(--ink)"></i></div>`;
+    h+=`<div class="log" aria-live="polite">${b.log.map(x=>`<div>${x}</div>`).join("")}</div>`;
+    if(b.end==="win")h+=`<div class="opts"><button data-a="next">Continue (heal 8)</button></div>`;
+    else if(b.end==="lose")h+=`<div class="opts"><button data-a="retry">${e.k===-1&&!S.void?"Continue":"Try this fight again"}</button></div>`;
+    else h+=`<div class="grid acts"><button data-a="strike">Strike<small>${S.void?"8 to 12 damage":"4 to 6 damage"}</small></button><button data-a="guard">Guard<small>block, heal ${S.void?3:1}</small></button><button data-a="drain" ${b.dr<1?"disabled":""}>${S.void?"Void Drain":"Hollow Drain"} (${b.dr})<small>${S.void?"12 damage, heal 6":"6 damage, heal 3"}</small></button><button data-a="echo" ${b.echo?"":"disabled"}>${S.void?"Void Burst":S.last?"Echo: "+S.last:"Echo"}<small>${S.void?"16 damage, once":S.last?"9 damage, once":"win a fight first"}</small></button></div>`;
+    app.innerHTML=h+"</div>";admBattle();return;
+  }
+  if(S.sc<4){
+    const s=SC[S.sc];
+    app.innerHTML=`${dots()}${band(["#4a3a6a","#2a2a3a","#8a5a4a","#3a5a4a"][S.sc],["The Awakening Hall","The Black Stone","The Gate","Into the Wild"][S.sc],["dust","void","dust","dust"][S.sc],["Today every child awakens a power.","The stone goes black. Hollow.","Who leads the way?","Ten leaders are closing in."][S.sc])}${S.sc>0?stats():""}<div class="card">${s.t().map(p=>`<p>${p}</p>`).join("")}<div class="opts">${s.c().map((c,i)=>`<button data-a="c" data-i="${i}">${c.l}</button>`).join("")}</div></div>`;return;
+  }
+  if(S.sc===4){
+    app.innerHTML=`${dots()}${band("#3a4a6a","The Ten Roads","dust","Choose a road.")}<h2>The ten roads</h2>${stats()}<div class="card"><p>Each road leads to a leader. Hollow grows with every power it drinks, but so do the leaders you leave for later.</p><div class="grid">${L.map((x,i)=>`<button class="alt" data-a="road" data-i="${i}" ${S.done.includes(i)?"disabled":""}><span class="sw" style="background:${x[2]}"></span>${S.done.includes(i)?"✓ ":""}${x[1]}: ${x[0]}</button>`).join("")}</div></div>`;return;
+  }
+  app.innerHTML=`${dots()}<h1>Hollow</h1><div class="card"><p>All ten powers lie quiet inside you. The leaders kneel, because the black was never empty. It was room for every color.</p><p>Jake and Lily wait at the gate, grinning. ${S.name}, the world has a new kind of power, and a new kind of hero.</p><div class="opts"><button data-a="boss">Fall into the dark hole (boss mode)</button><button class="alt" data-a="again">Play again</button></div></div>`;
+}
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("button");if(!t||t.disabled)return;
+  const a=t.dataset.a,i=+t.dataset.i;
+  if(a==="begin"){fresh();S.name=esc(document.getElementById("nm")?.value||"")||"Ash";S.sc=0;render()}
+  else if(a==="c"){
+    const c=SC[S.sc].c()[i];
+    if(c.comp){S.comp=c.comp;if(c.comp==="Jake"){S.max+=5;S.hp=S.max}else S.dr=4;S.sc=3}
+    else S.sc=c.n;
+    render();
+  }
+  else if(a==="road"){S.pre=S.hp;S.cur=i;S.sc=20;render()}
+  else if(a==="lfight"){startBattle(S.cur)}
+  else if(a==="lback"){S.sc=4;render()}
+  else if(a==="lnext"){S.sc=S.done.length>=10?5:4;render()}
+  else if(a==="next"&&S.b.e.k===-1){S.b=null;S.sc=19;render()}
+  else if(a==="next"){S.done.push(S.b.e.k);S.last=S.b.e.aw;S.max+=2;S.hp=Math.min(S.max,S.hp+8);S.b=null;S.sc=21;render()}
+  else if(a==="retry"&&S.b.e.k===-1){if(S.void)startSuper();else{S.void=true;S.max=45;S.b=null;S.sc=18;render()}}
+  else if(a==="retry"){S.hp=S.pre;startBattle(S.b.e.k)}
+  else if(a==="again"){stopM();fresh();render()}
+  else if(a==="boss"){const n=S.name;stopM();fresh();S.name=esc(document.getElementById("nm")?.value||"")||n;S.sc=10;S.bi=0;render()}
+  else if(a==="bgo"){S.sc=11;render()}
+  else if(a==="mstart"){startM()}
+  else if(a==="lane"){lane(i)}
+  else if(a==="core"){core(i)}
+  else if(a==="bnext"){S.bi++;S.sc=S.bi>=5?15:11;render()}
+  else if(a==="adm"){S.sc=-2;render()}
+  else if(a==="aq"){quickKill()}
+  else if(a==="aaw"){awaken()}
+  else if(a==="agj"){summon()}
+  else if(a==="aunlock"){tryAdm()}
+  else if(a==="aback"){S.sc=-1;render()}
+  else if(a==="alock"){ADM=false;S.sc=-1;render()}
+  else if(a==="esc"){startEsc()}
+  else if(a==="gold"){gold()}
+  else if(a==="sup"){startSuper()}
+  else act(a);
+});
+const BO=[
+{n:"Firing Energy Dog",hex:"#d23b3b",k:"dodge",g:20,ms:1100,ic:"🔥",t:"Two burning eyes. A dog made of raw energy, spitting flame.",m:"Dodge 20 fireballs. A fireball lands in one lane at a time: tap a lane to move out of its way. Three hits and you fail."},
+{n:"Lightning Plant Cat",hex:"#e0b800",k:"dodge",g:30,ms:800,ic:"🍃",t:"Crackling yellow eyes in a tangle of vines. A cat of plants and lightning.",m:"Dodge 30 firing leaves. They come faster than the fireballs. Three hits and you fail."},
+{n:"Poisoned Water Kraken",hex:"#8a4fc4",k:"save",g:15,ms:1500,x:5,ic:"🐟",t:"Murky purple eyes glow under black water. A kraken swollen with poison.",m:"Save 15 fishes. When a fish is drowning in a lane, tap that lane before it sinks. Lose more than 5 and you fail."},
+{n:"Dirty Love Sandworm",hex:"#e86aa6",k:"save",g:20,ms:1400,x:6,ic:"🐦",t:"Pink eyes behind a wall of sand and mud. A sandworm dripping corrupted love.",m:"Save 20 birds. Tap the lane where a bird is trapped before it is buried. Lose more than 6 and you fail."},
+{n:"Burning Steel Bot",hex:"#8b949e",k:"cores",g:5,ic:"⚙️",t:"Red-hot eyes and glowing steel plates. A bot with five cores in its chest.",m:"Destroy 5 cores. Each takes two or three hits, and the bot blasts you for 4 every third strike."}];
+let M=null,TM=0,G=null;
+function stopM(){clearTimeout(TM);M=null;G=null}
+function bossView(){
+  const app=document.getElementById("app"),b=BO[S.bi]||BO[4];
+  if(S.sc>=15){bossView2();return}
+  if(S.sc===10){app.innerHTML=`${dots()}${band("#2a2a35","The Dark Hole","fall","Five pairs of eyes are watching.")}<div class="card"><p>You ran and ran, ${S.name}, past the last road, until the ground gave way.</p><p>You fall into a dark hole. Five pairs of eyes open below, all looking directly at you. They are the five bosses guarding the one at the very bottom.</p><div class="opts"><button data-a="bgo">Face the first pair of eyes</button></div></div>`;return}
+  if(S.sc===11){app.innerHTML=`${dots()}${band(b.hex,"Boss "+(S.bi+1)+" of 5",BK[S.bi],b.n)}<div class="card"><p>${b.t}</p><p><b>Mission:</b> ${b.m}</p><div class="opts"><button data-a="mstart">Start mission</button></div></div>`;return}
+  if(S.sc===12){app.innerHTML=`${dots()}<h1>Five down</h1><div class="card"><p>The five pairs of eyes go dark one by one. Far below, something much bigger breathes in the black.</p><p>The final boss is waiting, ${S.name}. To be continued.</p><div class="opts"><button data-a="again">Back to start</button></div></div>`;return}
+  let h=`${dots()}${band(b.hex,b.n,BK[S.bi])}<div class="stats" id="ms"></div><div class="card"><div class="log" id="mm" aria-live="polite"></div>`;
+  if(b.k==="cores")h+=`<div class="grid">${[0,1,2,3,4].map(i=>`<button class="alt core" data-a="core" data-i="${i}" id="c${i}"></button>`).join("")}</div>`;
+  else h+=`<div class="grid" style="grid-template-columns:repeat(3,1fr)">${[0,1,2].map(i=>`<button class="alt lane" data-a="lane" data-i="${i}" id="b${i}"><span id="l${i}"></span></button>`).join("")}</div>`;
+  app.innerHTML=h+"</div>";
+}
+function upd(){
+  if(!M)return;const b=BO[S.bi],$=id=>document.getElementById(id);
+  if(!$("ms"))return;
+  $("mm").textContent=M.msg;
+  if(b.k==="dodge"){$("ms").innerHTML=`<span>Dodged <b>${M.done}/${b.g}</b></span><span>Hearts <b>${"♥".repeat(Math.max(M.hp,0))}</b></span>`}
+  else if(b.k==="save"){$("ms").innerHTML=`<span>Saved <b>${M.done}/${b.g}</b></span><span>Lost <b>${M.miss}/${b.x}</b></span>`}
+  else{$("ms").innerHTML=`<span>Cores <b>${M.done}/5</b></span><span>Health <b>${M.hp}</b></span>`;M.cr.forEach((v,i)=>{const c=$("c"+i);c.textContent=v>0?`Core ${i+1} (${v})`:`Core ${i+1} ✓`;c.disabled=v<=0});return}
+  [0,1,2].forEach(i=>{
+    const on=b.k==="dodge"?i===M.haz:i===M.tgt;
+    $("l"+i).innerHTML=(on?`<span style="font-size:1.7rem">${b.ic}</span><br>`:"")+(b.k==="dodge"&&i===M.lane?"You":on?"Tap!":"&nbsp;");
+    $("b"+i).style.outline=b.k==="dodge"&&i===M.lane?"3px solid var(--ink)":"none";
+  });
+}
+function startM(){
+  stopM();const b=BO[S.bi];
+  M={hp:b.k==="cores"?20:3,done:0,miss:0,lane:1,haz:-1,tgt:-1,n:0,cr:[8,8,8,8,8],msg:"Get ready."};
+  S.sc=13;render();upd();
+  if(b.k==="dodge")TM=setTimeout(dRound,900);else if(b.k==="save")TM=setTimeout(sRound,900);
+}
+function dRound(){
+  const b=BO[S.bi];if(!M)return;M.haz=R(0,2);M.msg="Incoming!";upd();
+  TM=setTimeout(()=>{
+    if(!M)return;
+    if(M.lane===M.haz){if(!(ADM&&AP.inf))M.hp--;M.msg="Hit!"}else{M.done++;M.msg="Dodged."}
+    M.haz=-1;upd();
+    if(M.hp<=0)return endM(false);
+    if(M.done>=b.g)return endM(true);
+    TM=setTimeout(dRound,250);
+  },b.ms);
+}
+function sRound(){
+  const b=BO[S.bi];if(!M)return;M.tgt=R(0,2);M.msg="Quick, save it!";upd();
+  TM=setTimeout(()=>{
+    if(!M)return;
+    M.miss++;M.msg="One was lost.";M.tgt=-1;upd();
+    if(M.miss>b.x)return endM(false);
+    TM=setTimeout(sRound,300);
+  },b.ms);
+}
+function lane(i){
+  const b=BO[S.bi];if(!M)return;
+  if(b.k==="dodge"){M.lane=i;upd()}
+  else if(b.k==="save"&&M.tgt>=0){
+    if(i===M.tgt){clearTimeout(TM);M.done++;M.msg="Saved!";M.tgt=-1;upd();if(M.done>=b.g)return endM(true);TM=setTimeout(sRound,300)}
+    else{M.msg="Wrong lane.";upd()}
+  }
+}
+function core(i){
+  if(!M||M.cr[i]<=0)return;
+  const d=R(4,6);M.cr[i]-=d;
+  if(M.cr[i]<=0){M.cr[i]=0;M.done++;M.msg=`Core ${i+1} destroyed.`}else M.msg=`You hit core ${i+1} for ${d}.`;
+  M.n++;
+  if(M.done>=5){upd();return endM(true)}
+  if(M.n%3===0){if(!(ADM&&AP.inf))M.hp-=4;M.msg+=" The bot blasts you for 4."}
+  upd();
+  if(M.hp<=0)endM(false);
+}
+function endM(win){
+  clearTimeout(TM);M=null;const b=BO[S.bi];
+  document.getElementById("app").innerHTML=`${dots()}${band(b.hex,b.n,BK[S.bi])}<h2>${win?"Mission complete":"Mission failed"}</h2><div class="sub">${b.n}</div><div class="card"><p>${win?BW[S.bi]:"The eyes keep watching. You can try again."}</p><div class="opts"><button data-a="${win?"bnext":"mstart"}">${win?(S.bi>=4?"Continue":"Next boss"):"Try again"}</button></div></div>`;
+}
+const PK={gem:["💎","up"],fire:["🔥","up"],bolt:["⚡","flash"],leaf:["🍃","down"],water:["💧","down"],poison:["🫧","up"],petal:["🌸","down"],mud:["🟤","up"],light:["✨","flash"],steel:["⚙️","down"],bubble:["🫧","up"],sand:["•","drift"],dust:["•","drift"],fall:["🪨","down"],void:["⚫","up"]};
+const LK=["gem","fire","bolt","leaf","water","poison","petal","mud","light","steel"];
+const BK=["bdog","bcat","bkra","bsan","bbot"];
+const FX={bdog:"fire",bcat:"bolt",bkra:"bubble",bsan:"sand",bbot:"steel",god:"fire"};
+const GK={gem:"peaks",fire:"peaks",bolt:"peaks",leaf:"peaks",water:"waves",poison:"waves",petal:"city",mud:"waves",light:"peaks",steel:"city",dust:"city",bkra:"waves",bbot:"city",fall:"peaks"};
+const q=s=>(s.match(/“[^”]+”/g)||[]).pop()||"";
+const person=(x,py,c,hair,s,hero)=>`<g transform="translate(${x},${py}) scale(${s})"><g class="bob"><circle class="aura" cy="-40" r="28" fill="${c}" opacity=".3"/><path d="M-13-48l-8 22M13-48l8 22" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M-13-52h26l6 52h-38z" fill="${c}"/><rect x="-15" y="-26" width="30" height="6" fill="#0005"/><circle cy="-62" r="11" fill="#f2c9a5"/><path d="M-11-64a11 11 0 0 1 22 0z" fill="${hair}"/><circle cy="-76" r="5" fill="${hair}"/><circle cx="-6" cy="-59" r="2.5" fill="#f08a8a" opacity=".7"/><circle cx="6" cy="-59" r="2.5" fill="#f08a8a" opacity=".7"/><path d="M-4-57q4 4 8 0" stroke="#3a2418" stroke-width="1.5" fill="none"/>${hero?`<circle cy="-38" r="6" fill="#000" stroke="#fff" stroke-width="1.5"/>`:""}</g></g>`;
+const beast=(x,py,hex,k,s)=>{
+  const d="#15151f";let f;
+  if(k==="bdog")f=`<path d="M-30-56l-6-26l20 14zM30-56l6-26l-20 14z" fill="${d}"/><path class="flick" d="M0-66q-9-15 0-28q9 13 0 28z" fill="${hex}"/>`;
+  else if(k==="bcat")f=`<path d="M-28-58l-4-28l20 16zM28-58l4-28l-20 16z" fill="${d}"/><path d="M-40-34h-18M-40-28l-16 5M40-34h18M40-28l16 5" stroke="${hex}" stroke-width="2"/>`;
+  else if(k==="bkra")f=`<path d="M-30-8q-22 14-8 28M-10-4q-8 20 4 28M12-4q8 20-4 28M32-8q22 14 8 28" stroke="${d}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  else if(k==="bsan")f=`<ellipse cy="-74" rx="30" ry="22" fill="${d}"/><ellipse cy="-10" rx="46" ry="14" fill="${d}"/>`;
+  else if(k==="bbot")f=`<rect x="-34" y="-72" width="68" height="62" rx="8" fill="${d}"/><path d="M0-72v-16" stroke="${d}" stroke-width="4"/><circle class="flick" cy="-90" r="4" fill="${hex}"/>`;
+  else f=`<path d="M-26-66l-14-32l26 18zM26-66l14-32l-26 18z" fill="${d}"/>`;
+  return `<g transform="translate(${x},${py}) scale(${s})"><g class="bob">${f}<ellipse cy="-34" rx="38" ry="34" fill="${d}"/><g class="glow"><ellipse cx="-13" cy="-42" rx="6" ry="8" fill="${hex}"/><ellipse cx="13" cy="-42" rx="6" ry="8" fill="${hex}"/></g></g></g>`;
+};
+const mvfx=f=>{
+  let h="";const m=f.mv;
+  if(f.bh)h+=`<i class="bhole" style="left:72%;top:22%"></i>`;
+  if(f.gj)h+=gojoSvg(S.six);
+  if(f.rr)h+=`<i class="rred"></i>`;
+  if(f.em==="rr")h+=`<i class="rr"></i><i class="rrf"></i><div class="mvn" style="top:30%;color:#ffb3b3">Reversal Red!</div>`;
+  if(m){
+    if(m.k==="strike")h+=`<i class="mv slash" style="left:72%;top:42%"></i>`;
+    else if(m.k==="guard")h+=`<i class="mv shield" style="left:28%;top:42%"></i>`;
+    else if(m.k==="drain")h+=[0,1,2,3,4].map(i=>`<i class="mv orb" style="animation-delay:${i*.12}s;top:${36+i*4}%"></i>`).join("");
+    else if(m.k==="burst")h+=`<i class="mv burst" style="left:72%;top:42%"></i>`;
+    else if(m.k==="echo")h+=m.bh?`<i class="mv bhole big" style="left:72%;top:42%"></i>`:m.rr?`<i class="rr"></i><i class="rrf"></i>`:`<i class="mv echo" style="left:72%;top:42%;--c:${m.c}"></i>`;
+    if(m.k==="purple")h+=`<i class="mv hp1"></i><i class="mv hp2"></i><i class="mv hpp"></i>`;else if(m.k==="domain")h+=`<i class="dom"></i>`;else if(m.k==="bflash")h+=`<i class="bfl"></i>`;else if(m.k==="eyes")h+=`<i class="sixe"></i>`;
+    h+=`<div class="mvn">${m.n}</div>`;
+  }
+  return h;
+};
+const hf=(x,py,s)=>{
+  const n=(S.name||"").trim().toLowerCase(),t=`<g transform="translate(${x},${py}) scale(${s})"><g class="bob"><circle class="aura" cy="-40" r="28" fill="#22222e" opacity=".3"/>`;
+  if(n==="memucho")return t+`<path class="tail" d="M14-14q26-4 20-34" stroke="#e0944a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="-8" cy="-1" rx="7" ry="3.5" fill="#e0944a"/><ellipse cx="8" cy="-1" rx="7" ry="3.5" fill="#e0944a"/><ellipse cy="-24" rx="17" ry="24" fill="#e0944a"/><ellipse cy="-20" rx="9" ry="15" fill="#f6e3c8"/><circle cy="-36" r="5.5" fill="#000" stroke="#fff" stroke-width="1.3"/><path d="M-13-70l-2-16l12 8zM13-70l2-16l-12 8z" fill="#e0944a"/><path d="M-10-74l-1-8l6 4zM10-74l1-8l-6 4z" fill="#f2a6a6"/><circle cy="-62" r="14" fill="#e0944a"/><ellipse cx="-5" cy="-63" rx="2" ry="3" fill="#17171c"/><ellipse cx="5" cy="-63" rx="2" ry="3" fill="#17171c"/><path d="M-2-57h4l-2 2z" fill="#f08a8a"/><path d="M-8-57h-12M-8-55l-11 4M8-57h12M8-55l11 4" stroke="#fff" stroke-width="1"/></g></g>`;
+  if(n==="zero")return t+`<rect x="-11" y="-30" width="10" height="30" fill="#7a4a2a"/><rect x="1" y="-30" width="10" height="30" fill="#7a4a2a"/><rect x="-24" y="-62" width="9" height="30" fill="#f5cd30"/><rect x="15" y="-62" width="9" height="30" fill="#f5cd30"/><rect x="-14" y="-62" width="28" height="32" fill="#d23b3b"/><circle cy="-47" r="5" fill="#000" stroke="#fff" stroke-width="1.3"/><rect x="-11" y="-84" width="22" height="22" rx="3" fill="#f5cd30"/><circle cx="-4" cy="-76" r="1.8" fill="#222"/><circle cx="4" cy="-76" r="1.8" fill="#222"/><path d="M-5-70q5 4 10 0" stroke="#222" stroke-width="1.5" fill="none"/><path d="M-11-84l2-12l5 7l4-10l4 10l5-7l2 12z" fill="#c8955a" stroke="#9a6b38" stroke-width="1"/><rect x="-3" y="-93" width="9" height="5" fill="#f4e7b0" opacity=".85" transform="rotate(-12 0 -90)"/><rect x="-12" y="-89" width="8" height="4" fill="#f4e7b0" opacity=".85" transform="rotate(10 -8 -87)"/></g></g>`;
+  return person(x,py,"#22222e","#17171c",s,1);
+};
+const band=(hex,txt,k,cap,fx)=>{
+  const H=cap?320:200,py=Math.round(H*.62),s=cap?1.35:1,fk=FX[k]||k,[g,m]=PK[fk]||PK.dust,gk=GK[k]||"peaks";
+  let gr="";
+  if(gk==="city"){for(let x=-4;x<360;x+=R(22,30)){const w=R(20,32),h=R(40,Math.round(H*.34));gr+=`<rect class="g" x="${x}" y="${H-h}" width="${w}" height="${h}"/>`;for(let y=H-h+8;y<H-8;y+=12)gr+=`<rect x="${x+5}" y="${y}" width="4" height="5" fill="#f4d98a" opacity=".75"/>`}}
+  else if(gk==="waves")gr=`<g class="slide"><path class="g" d="M-20 ${H-30}q20-14 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V${H}h-380z"/></g>`;
+  else{let d=`M0 ${H}`;for(let x=0;x<=360;x+=40)d+=`L${x} ${H-R(30,Math.round(H*.3))}L${x+20} ${H-R(10,40)}`;gr=`<path class="g" d="${d}L360 ${H}z"/>`}
+  const hero=(x,y,sc)=>hf(x,y||py,sc||s);
+  let ch="",plat=true;
+  if(LK.includes(k))ch=hero(100)+person(260,py,hex,"#2a1a12",s,0);
+  else if(BK.includes(k))ch=hero(95)+beast(255,py,hex,k,s*1.1);
+  else if(k==="god")ch=hero(95)+beast(250,py,hex,k,s*1.5);
+  else if(k==="dust")ch=hero(110)+person(180,py,"#e8812a","#4a2a12",s,0)+person(250,py,"#e86aa6","#2a1a12",s,0);
+  else if(k==="fall"){plat=false;ch=hero(180,py-30)+BO.map((b,i)=>`<g class="glow" style="--h:${b.hex}"><ellipse cx="${46+i*68}" cy="${H-26}" rx="5" ry="7" fill="${b.hex}"/><ellipse cx="${60+i*68}" cy="${H-26}" rx="5" ry="7" fill="${b.hex}"/></g>`).join("")}
+  else ch=hero(180,py,s*1.3)+`<circle class="aura" cx="180" cy="${py-50}" r="42" fill="none" stroke="#fff" stroke-width="2"/>`;
+  const beam=cap||k==="god"?`<polygon class="beam" points="130,0 230,0 300,${py} 60,${py}" fill="#fff4c8" opacity=".3"/>`:"";
+  const sky=`<circle class="moon" cx="48" cy="${Math.round(H*.28)}" r="24" fill="#e8d5b8"/><g class="cl" fill="#fff" opacity=".22"><circle cx="90" cy="${Math.round(H*.14)}" r="14"/><circle cx="108" cy="${Math.round(H*.12)}" r="18"/><circle cx="270" cy="${Math.round(H*.2)}" r="13"/><circle cx="288" cy="${Math.round(H*.18)}" r="17"/></g>`;
+  const svg=`<svg viewBox="0 0 360 ${H}" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%">${sky}${beam}${gr}${plat?`<rect x="55" y="${py}" width="250" height="20" rx="10" fill="#fdf3dc" stroke="#e0b96a" stroke-width="3"/>`:""}${ch}</svg>`;
+  let p="";
+  for(let i=0;i<9;i++){const t=m==="up"?R(70,100):m==="down"?R(0,20):R(10,90);p+=`<span class="p ${m}" style="left:${R(2,94)}%;top:${t}px;animation-delay:-${R(0,40)/10}s;animation-duration:${R(20,45)/10}s">${g}</span>`}
+  return `<div class="stg" style="height:${H}px;--h:${hex};--g:color-mix(in srgb,${hex} 22%,#0e0c1c);background:linear-gradient(color-mix(in srgb,${hex} 30%,#0e0e22),color-mix(in srgb,${hex} 65%,#2a1c3c))">${svg}${p}${fx?mvfx(fx):""}${k==="water"?`<i class="bhole" style="left:84%;top:24%;width:40px;height:40px"></i>`:""}<div class="lab">${txt}</div>${cap?`<div class="cap">${cap}</div>`:""}</div>`;
+};
+const band1=(hex,txt,k)=>{
+  const [g,m]=PK[k]||PK.dust,dk=["#f4f4f4","#e0b800"].includes(hex);let p="";
+  for(let i=0;i<9;i++){const t=m==="up"?R(70,100):m==="down"?R(0,20):R(10,90);p+=`<span class="p ${m}" style="left:${R(2,94)}%;top:${t}px;animation-delay:-${R(0,40)/10}s;animation-duration:${R(20,45)/10}s">${g}</span>`}
+  return `<div class="scn" style="--h:${hex};--t:${dk?"#17171c":"#fff"}" aria-hidden="false">${p}<b>${txt}</b></div>`;
+};
+const band0=(hex,txt)=>`<div style="height:84px;border-radius:12px;margin:6px 0 12px;display:flex;align-items:flex-end;padding:10px 14px;background:linear-gradient(160deg,${hex},color-mix(in srgb,${hex} 25%,var(--bg)));color:${["#f4f4f4","#e0b800"].includes(hex)?"#17171c":"#fff"};font-weight:700">${txt}</div>`;
+const LS=[
+["Crystal Quarry","In the Crystal Quarry, gems hum with stored energy. Garnet stands on a cliff of red crystal. “Hollow. Your power will end ours.”","The gems go dim as Hollow drinks the energy. Jake whistles. “That was a lot of sparkle for one fight.”"],
+["The Ashfields","The Ashfields glow orange under a sky of cinders. Cinder walks through flames without burning. “Your friend Jake is Orange too. He should have known better than to follow you.”","The great fire sinks into Hollow and the ashes go cold. Jake looks at his own hands, then grins. “Orange doesn’t look so scary now.”"],
+["Stormpeak","On Stormpeak the sky cracks open with lightning. The people below call Volt a god. “Hollow, kneel before the sky.”","The lightning dies out. Volt falls to one knee and the clouds slowly part. Lily whispers, “No god deserves that much worship.”"],
+["The Emerald Grove","The Emerald Grove is silent. Vines coil around you and emerald stones glow in the bark. Fern steps out from a tree. “The forest remembers what you are.”","The emerald dims and the vines let go. Lily picks a flower from the grass. “They’ll grow back, you know. Everything does.”"],
+["Lapse Lake","Lapse Lake is perfectly still, and the light bends strangely over it. Marin rises from the water without a ripple. “Come in, Hollow. My awakened Lapse Blue is a black hole, and it wants you.”","The black hole folds in on itself and Hollow swallows it. The lake is only water again. Jake stares. “That’s the first time I’ve ever seen the bottom.”"],
+["The Toxic Marsh","The Toxic Marsh bubbles with purple mist. Venom smiles through the haze. “One breath of this and you are mine, Hollow.”","The mist thins and clears. Lily coughs, waves a hand, and breathes again. “Next time, a mask.”"],
+["Blossom Terrace","Blossom Terrace is warm with falling petals. Rose’s love is stronger than any wall. “Lily is Pink too. Send her away and I will let you live.”","The petals fall quiet. Lily takes your hand. “Love isn’t something you can take. It’s something you keep.”"],
+["The Mudflats","The Mudflats sag under every step. Bram rises from the muck, half wood, half mud. “Stand still, Hollow. The ground will do the rest.”","The mud hardens, then crumbles to dust. Jake pulls his boot free. “Finally. I thought I’d lost this one for good.”"],
+["The Glare Dunes","The Glare Dunes burn white, and you can barely see. Lumen stands in the brightness. “Blind and hollow. A fitting end.”","The glare fades and the colors come back. Lily blinks. “I can see again. Jake, you’re standing on my foot.”"],
+["The Iron Citadel","The Iron Citadel rings with every step. Slate waits in a fortress of stone and steel. “You cannot swallow what you cannot crack.”","Stone cracks, steel bends, and the citadel goes quiet. Jake knocks on a wall. “Still standing. Barely.”"]];
+const BW=[
+"The dog’s flames die down to a warm glow. It lowers its head and its eyes fade to embers. One pair of eyes goes dark.",
+"The last leaf falls harmlessly. The cat purrs once, sparks fizzling, and the vines go still.",
+"The saved fish swim free and the poison drains from the water. The kraken sinks, calm at last.",
+"The birds circle up through the dust and the sand turns clean. The sandworm bows into the earth.",
+"The last core cracks and the bot’s glow fades to grey. Steel groans, then silence. All five pairs of eyes are dark."];
+function bossView2(){
+  const app=document.getElementById("app");
+  if(S.sc===20){const x=L[S.cur];app.innerHTML=`${dots()}${band(x[2],LS[S.cur][0],LK[S.cur],q(LS[S.cur][1]))}<h2>${x[0]} of ${x[1]}</h2><div class="card"><p>${LS[S.cur][1]}</p><p><b>Power:</b> ${x[3]}. <b>Awakened:</b> ${x[4]}${x[4]==="Lapse Blue"?" (a black hole)":x[4]==="Gems"?" (Reversal Red: space exploding outward)":""}.</p><div class="opts"><button data-a="lfight">Fight</button><button class="alt" data-a="lback">Back to the roads</button></div></div>`;return}
+  if(S.sc===21){const x=L[S.cur];app.innerHTML=`${dots()}${band(x[2],LS[S.cur][0],LK[S.cur],q(LS[S.cur][2]))}<h2>${x[0]} falls</h2>${stats()}<div class="card"><p>Hollow drinks the ${x[4]}.</p><p>${LS[S.cur][2]}</p><div class="opts"><button data-a="lnext">Continue</button></div></div>`;return}
+  if(S.sc===15){app.innerHTML=`${dots()}${band("#5a3a2a","Escape the hole","void","The hole is collapsing!")}<div class="card"><p>The last pair of eyes goes dark. The whole hole shudders, and rocks begin to fall.</p><p>High above, a golden button glows. It is your only way out. Tap it every time it appears, before the debris crushes you. Ten taps and you are free.</p><div class="opts"><button data-a="esc">Start climbing</button></div></div>`;return}
+  if(S.sc===16){app.innerHTML=`${dots()}<h2>Escape the hole</h2><div class="stats" id="gs"></div><div class="card"><div class="log" id="gm" aria-live="polite"></div><div id="ga" style="position:relative;height:280px;overflow:hidden;border:1px solid var(--line);border-radius:10px"><div id="gd"></div><button id="gb" data-a="gold" aria-label="Golden button" style="position:absolute;display:none;width:76px;height:76px;border-radius:50%;background:#e8b923;color:#17171c;border:3px solid #fff3b0;text-align:center;padding:0;z-index:2">TAP</button></div></div>`;return}
+  if(S.sc===17){app.innerHTML=`${dots()}${band("#7a1f3d","The Underworld","god","“I challenge you, noob!!”")}<div class="card"><p>You burst out of the hole into a red sky. The ground cracks open and a towering figure rises: the God of the Underworld.</p><p><b>“I challenge you, noob!!”</b></p><div class="opts"><button data-a="sup">Accept the challenge</button></div></div>`;return}
+  if(S.sc===18){app.innerHTML=`${dots()}${band("#3a1a5a","Hollow awakens: Void","void","Awakened Hollow: Void")}<div class="card"><p>You fall. The colors fade. In the silence, Hollow finally speaks: it was never empty. It was waiting.</p><p><b>Awakened Hollow: Void.</b></p><p>Your strikes hit harder, Hollow Drain becomes Void Drain, and you gain the Void Burst. Your health rises to 45.</p><div class="opts"><button data-a="sup">Rise and fight again</button></div></div>`;return}
+  app.innerHTML=`${dots()}<h1>Void</h1><div class="card"><p>${S.void?"With the awakened Hollow, Void, you bring the God of the Underworld to its knees.":"You beat the God of the Underworld without even awakening your Hollow. Impossible."}</p><p>The sky turns back to blue. Jake and Lily are waiting, ${S.name}. Thanks for playing.</p><div class="opts"><button data-a="again">Back to start</button></div></div>`;
+}
+function gUpd(){
+  if(!G||!document.getElementById("gs"))return;
+  document.getElementById("gs").innerHTML=`<span>Climbed <b>${G.done}/10</b></span><span>Hearts <b>${"♥".repeat(G.hp)}</b></span>`;
+  document.getElementById("gm").textContent=G.msg;
+}
+function startEsc(){stopM();G={done:0,hp:3,msg:"Tap the golden button!",on:false};S.sc=16;render();gUpd();TM=setTimeout(eRound,700)}
+function eRound(){
+  const a=document.getElementById("ga"),gb=document.getElementById("gb");
+  if(!G||!a||!gb)return;
+  gb.style.left=R(4,Math.max(8,a.clientWidth-80))+"px";gb.style.top=R(4,200)+"px";gb.style.display="block";G.on=true;
+  document.getElementById("gd").innerHTML=[0,1,2,3].map(()=>`<span class="rock" style="left:${R(2,92)}%;animation-duration:${R(6,10)/10}s">🪨</span>`).join("");
+  TM=setTimeout(()=>{
+    if(!G)return;
+    G.on=false;if(!(ADM&&AP.inf))G.hp--;G.msg="A rock hits you!";gb.style.display="none";gUpd();
+    if(G.hp<=0)return endE();
+    TM=setTimeout(eRound,300);
+  },G.done<5?1000:750);
+}
+function gold(){
+  if(!G||!G.on)return;
+  clearTimeout(TM);G.on=false;G.done++;G.msg="Higher!";
+  document.getElementById("gb").style.display="none";gUpd();
+  if(G.done>=10){G=null;S.sc=17;render();return}
+  TM=setTimeout(eRound,200);
+}
+function endE(){
+  clearTimeout(TM);G=null;
+  document.getElementById("app").innerHTML=`${dots()}<h2>Crushed by debris</h2><div class="card"><p>The rocks bury you, but the golden button still glows. Try again.</p><div class="opts"><button data-a="esc">Try again</button></div></div>`;
+}
+function startSuper(){
+  S.hp=S.max;
+  const e={k:-1,name:"God of the Underworld",col:"",hex:"#7a1f3d",pw:"underworld fire",aw:"Death Itself",hp:70,atk:6,awake:false};
+  e.max=e.hp;intent(e);
+  S.mv=null;S.b={e,dr:3,echo:!!S.void,end:null,log:["“I challenge you, noob!!”"]};S.sc=17;render();
+}
+const ASALT="e698c8851c5701e829844cc8bd695438",AHASH="9b7d2f4e4f1b2cfe302ee439f9399cc33849ecb0bda7f08c07bc11b243341a53",AITER=200000;
+let ADM=false,AFAIL=0,ALOCK=0;
+async function hashCode(c){
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveBits"]);
+  const salt=Uint8Array.from(ASALT.match(/../g).map(h=>parseInt(h,16)));
+  const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:AITER},k,256);
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function tryAdm(){
+  const i=document.getElementById("ac"),m=document.getElementById("am");if(!i||!m)return;
+  const c=(i.value||"").trim();
+  if(Date.now()<ALOCK){m.textContent="Too many wrong codes. Please wait a moment.";return}
+  if(!/^\d{6}$/.test(c)){m.textContent="Enter exactly 6 digits.";return}
+  m.textContent="Checking...";
+  let own=false;
+  try{const u=typeof claude!=="undefined"?await Promise.race([claude.use("user"),new Promise(r=>setTimeout(()=>r(null),4000))]):null;own=(await u?.isOwner?.())===true}catch(e){own=false}
+  if(!own){m.textContent="The admin panel is only for the game’s owner.";return}
+  let ok=false;
+  try{ok=(await hashCode(c))===AHASH}catch(e){m.textContent="This browser can’t check the code here.";return}
+  if(ok){ADM=true;AFAIL=0;render()}
+  else{AFAIL++;i.value="";if(AFAIL>=5){ALOCK=Date.now()+30000;AFAIL=0;m.textContent="Too many wrong codes. Locked for 30 seconds."}else m.textContent="Wrong code."}
+}
+function admView(){
+  const app=document.getElementById("app");
+  if(!ADM){app.innerHTML=`${dots()}<h2>Admin panel</h2><p class="sub">Enter the 6-digit admin code.</p><div class="card"><input id="ac" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="6 digits" aria-label="Admin code"><div class="log" id="am" aria-live="polite"></div><div class="opts"><button data-a="aunlock">Unlock</button><button class="alt" data-a="aback">Back</button></div></div>`;return}
+  app.innerHTML=`${dots()}<h2>Admin panel</h2><p class="sub">Unlocked</p><div class="card"><p>Turn powers on or off. They appear in an admin box under the battle buttons during fights.</p>${[["qd","Game: quick enemy death","Type the target’s name and win in one second."],["aw","3 awakenings","Awaken up to 3 times instead of once."],["mps","Move panel swap","Change your moves, up to 5 changes."],["gj","Gojo","Borrow all of Gojo’s moves for 60 seconds."],["inf","Infinite health","Your health never drops in fights, dodging and the escape."]].map(([k,t,d])=>`<label style="display:block;margin:0 0 12px"><input type="checkbox" data-p="${k}" ${AP[k]?"checked":""}><b>${t}</b><br><span class="sub" style="margin:0">${d}</span></label>`).join("")}<div class="opts"><button data-a="aback">Back to title (stay unlocked)</button><button class="alt" data-a="alock">Lock and go back</button></div></div>`;
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ac")tryAdm()});
+const AP={qd:true,aw:true,mps:true,gj:true,inf:false};
+let GI=0;
+const DEF=["strike","guard","drain","echo"],SLN={strike:"Strike",guard:"Guard",drain:"Drain",echo:"Echo"};
+const ALTM={blaze:{l:"Blaze",s:"10 damage"},heal:{l:"Heal",s:"heal 8"},stun:{l:"Stun",s:"3 dmg, skips turn"},pierce:{l:"Pierce",s:"7 damage"}};
+const MX={
+  blaze:(b,e,o)=>{e.hp-=10;o.push("Blaze: 10 damage.");S.mv={k:"echo",n:"Blaze",c:"#e8812a"}},
+  heal:(b,e,o)=>{S.hp=Math.min(S.max,S.hp+8);o.push("You heal 8.");S.mv={k:"guard",n:"Heal"}},
+  stun:(b,e,o)=>{e.hp-=3;e.stun=1;o.push("Stun: 3 damage. It loses its next turn.");S.mv={k:"strike",n:"Stun"}},
+  pierce:(b,e,o)=>{e.hp-=7;o.push("Pierce: 7 damage through any defense.");S.mv={k:"strike",n:"Pierce"}},
+  gx_blue:(b,e,o)=>{e.hp-=14;o.push("Lapse Blue: space folds inward. 14 damage.");S.mv={k:"echo",n:"Lapse Blue",c:"#3a78d6",bh:true}},
+  gx_red:(b,e,o)=>{e.hp-=12;e.stun=1;o.push("Reversal Red: space bursts outward. 12 damage, and it is thrown back.");S.mv={k:"echo",n:"Reversal Red",rr:true}},
+  gx_purple:(b,e,o)=>{e.hp-=30;o.push("Gojo removes his blindfold. Lapse Blue and Reversal Red collide into Hollow Purple: 30 damage.");S.mv={k:"purple",n:"Hollow Purple"}},
+  gx_void:(b,e,o)=>{e.hp-=8;e.stun=3;o.push("✌️ Gojo crosses his fingers: Domain Expansion, Infinite Void. 8 damage, and it cannot move for 3 turns.");S.mv={k:"domain",n:"Domain Expansion: Infinite Void"}},
+  gx_flash:(b,e,o)=>{e.hp-=12;S.dodge=true;o.push("Black Flash: you move faster than any attack. 12 damage, and you dodge this turn.");S.mv={k:"bflash",n:"Black Flash"}},
+  gx_eyes:(b,e,o)=>{S.six=true;o.push("Six Eyes: you sense everything. You deal 50% more damage and take 60% less.");S.mv={k:"eyes",n:"Six Eyes"}}
+};
+const gojoSvg=six=>`<svg class="gj" viewBox="0 0 60 100" style="position:absolute;left:46%;top:14%;width:64px;height:104px;pointer-events:none;animation:bob 2.2s ease-in-out infinite"><path d="M8 100L12 48h36l4 52z" fill="#14182b"/><rect x="28" y="48" width="4" height="52" fill="#2a3150"/><rect x="14" y="24" width="32" height="22" rx="6" fill="#f2c9a5"/>${six?`<ellipse cx="22" cy="33" rx="4" ry="3" fill="#7ff3ff"/><ellipse cx="38" cy="33" rx="4" ry="3" fill="#7ff3ff"/>`:`<rect x="12" y="28" width="36" height="9" rx="2" fill="#111"/>`}<path d="M22 41q8 5 16 0" stroke="#7a4a3a" stroke-width="2" fill="none"/><path d="M10 28L16 6l8 14l6-18l6 18l8-14l6 22z" fill="#f4f6fa"/></svg>`;
+function quickKill(){
+  const i=document.getElementById("qn"),m=document.getElementById("qm"),b=S.b;
+  if(!i||!m||!b||b.end)return;
+  const t=i.value.trim().toLowerCase(),n=b.e.name.toLowerCase();
+  if(t.length<3||!(n.includes(t)||t.includes(n))){m.textContent="No target by that name.";return}
+  m.textContent="Target locked...";
+  setTimeout(()=>{if(S.b!==b||b.end)return;b.e.hp=0;b.end="win";b.log=[`${b.e.name} is erased in an instant. Hollow drinks the ${b.e.aw}.`];S.mv={k:"burst",n:"Quick death"};render()},1000);
+}
+function awaken(){
+  if((S.al||0)>=3||!S.b||S.b.end)return;
+  S.al=(S.al||0)+1;S.void=true;S.vb=S.al*3;S.max=Math.max(S.max,45)+(S.al-1)*10;S.hp=S.max;
+  S.b.log=[`Awakening ${S.al} of 3: Hollow becomes Void${S.al>1?" "+"I".repeat(S.al):""}. Health restored, power up.`];
+  S.mv={k:"burst",n:"Awakening "+S.al};render();
+}
+function summon(){
+  if(!S.b||S.b.end)return;
+  S.gj=Date.now()+60000;clearInterval(GI);
+  GI=setInterval(()=>{
+    const t=document.getElementById("gjt"),r=Math.max(0,Math.ceil((S.gj-Date.now())/1000));
+    if(t)t.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
+    if(r<=0){clearInterval(GI);S.gj=0;S.six=false;if(S.b&&!S.b.end){S.mv=null;S.b.log=["Gojo leaves. His moves fade."];render()}}
+  },500);
+  S.mv=null;S.b.log=["Gojo arrives on the battlefield! You can borrow all his moves for 60 seconds."];render();
+}
+function patchSlots(){
+  document.querySelectorAll(".acts button").forEach((bt,i)=>{const k=S.sl&&S.sl[i];if(k&&k!==DEF[i]&&ALTM[k]){bt.dataset.a=k;bt.disabled=false;bt.innerHTML=`${ALTM[k].l}<small>${ALTM[k].s}</small>`}});
+}
+function admBattle(){
+  const b=S.b;if(!ADM||!b||b.end)return;
+  S.sl=S.sl||DEF.slice();
+  let h=`<div class="card" id="adm" style="margin-top:12px"><b>Admin powers</b>`;
+  if(AP.qd)h+=`<div style="margin-top:10px">Quick enemy death</div><input id="qn" placeholder="Type your target’s name" autocomplete="off" aria-label="Target name"><div class="opts"><button data-a="aq">Defeat target</button></div><div class="log" id="qm"></div>`;
+  if(AP.aw)h+=`<div class="opts"><button class="alt" data-a="aaw" ${(S.al||0)>=3?"disabled":""}>Awaken (${S.al||0}/3)</button></div>`;
+  if(AP.mps)h+=`<div style="margin-top:12px">Move panel swap: ${5-(S.mc||0)} changes left</div><div class="grid" style="margin-top:6px">${DEF.map((d,i)=>`<select data-slot="${i}" aria-label="Move slot ${i+1}" ${(S.mc||0)>=5?"disabled":""}>${[d,...Object.keys(ALTM)].map(k=>`<option value="${k}" ${S.sl[i]===k?"selected":""}>${(ALTM[k]||{l:SLN[k]}).l}</option>`).join("")}</select>`).join("")}</div>`;
+  if(AP.gj){
+    const r=Math.max(0,Math.ceil(((S.gj||0)-Date.now())/1000));
+    if(r>0)h+=`<div style="margin-top:12px">Gojo is here: <b id="gjt">${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}</b> left</div><div class="grid" style="margin-top:8px">${[["gx_blue","Lapse Blue"],["gx_red","Reversal Red"],["gx_purple","Hollow Purple"],["gx_void","Infinite Void"],["gx_flash","Black Flash"],["gx_eyes","Six Eyes"]].map(([a,l])=>`<button class="alt" data-a="${a}">${l}</button>`).join("")}</div>`;
+    else h+=`<div class="opts"><button class="alt" data-a="agj">Summon Gojo (60s)</button></div>`;
+  }
+  document.getElementById("app").insertAdjacentHTML("beforeend",h+"</div>");
+  if(AP.mps)patchSlots();
+}
+document.addEventListener("change",e=>{
+  const t=e.target,ds=t.dataset||{};
+  if(ds.p){AP[ds.p]=t.checked}
+  else if(ds.slot!==undefined&&ds.slot!==""){
+    const i=+ds.slot;if((S.mc||0)>=5){render();return}
+    S.sl=S.sl||DEF.slice();
+    if(S.sl[i]!==t.value){S.sl[i]=t.value;S.mc=(S.mc||0)+1}
+    S.mv=null;render();
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="qn")quickKill()});
+fresh();render();
+</script>
+</body>
+</html>

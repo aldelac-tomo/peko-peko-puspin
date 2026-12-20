@@ -61,6 +61,9 @@ input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--lin
 @media (prefers-reduced-motion:reduce){.stg *{animation:none!important}.stg .p{display:none}.mv,.mvn{display:none}}
 @media (prefers-reduced-motion:reduce){.rr,.rrf,.hp1,.hp2,.hpp,.dom,.bfl,.sixe{display:none}}
 input[type=checkbox]{width:auto;margin-right:8px}
+.mys{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:#e63946;animation:hue 3s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mys{animation:none}}
 select{width:100%;font:600 .85rem Sora,system-ui,sans-serif;padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .hp1,.hp2,.hpp{width:26px;height:26px;border-radius:50%;top:42%}
 .hp1{background:radial-gradient(#cfe0ff,#3a78d6);box-shadow:0 0 16px #3a78d6;animation:h1 1s ease-in forwards}
@@ -132,7 +135,7 @@ const L=[
 ["Lumen","White","#f4f4f4","light","Blindness"],
 ["Slate","Grey","#8b949e","steel","Stones"]];
 let S;
-function fresh(){S={name:"Ash",hp:20,max:20,comp:"",dr:3,done:[],last:"",b:null,sc:-1}}
+function fresh(){const _c=typeof S!=="undefined"&&S?S:{};S={mc:_c.mc,qk:_c.qk,sl:_c.sl,name:"Ash",hp:20,max:20,comp:"",dr:3,done:[],last:"",b:null,sc:-1}}
 const SC=[
 {t:()=>["Today every child in the world awakens a power. There are ten colors and ten leaders, one leader for each color.","Your friends Jake and Lily stand beside you in line. Jake’s stone flares Orange: fire. Lily’s glows Pink: love.","Then the stone is held out to you, "+S.name+"."],c:()=>[{l:"Touch the stone",n:1}]},
 {t:()=>["The stone goes dark. Not Grey, not Brown. Black. A voice in the crowd whispers one word: Hollow.","A power with no color can swallow the others. All ten leaders rise at once. By sunset, every one of them has marked you."],c:()=>[{l:"Run",n:2}]},
@@ -173,9 +176,10 @@ function act(a){
 function render(){
   const app=document.getElementById("app");
   if(S.sc>=10&&!S.b){bossView();return}
+  if(S.sc===-3){newsView();return}
   if(S.sc===-2){admView();return}
   if(S.sc===-1){
-    app.innerHTML=`${dots()}<h1>World of Powers</h1><p class="sub">Ten colors. Ten leaders. One hero with no color.</p><div class="card"><p>Name your hero:</p><input id="nm" maxlength="16" placeholder="Ash" aria-label="Hero name"><div class="opts"><button data-a="begin">Begin</button><button class="alt" data-a="boss">Boss mode: the dark hole</button></div></div>`;return;
+    app.innerHTML=`${dots()}<h1>World of Powers</h1><p class="sub">Ten colors. Ten leaders. One hero with no color.</p><div class="card"><p>Name your hero:</p><input id="nm" maxlength="16" placeholder="Ash" aria-label="Hero name"><div class="opts"><button data-a="begin">Begin</button><button class="alt" data-a="boss">Boss mode: the dark hole</button><button class="alt" data-a="news">News: what’s new</button></div></div>`;return;
   }
   if(S.b){
     const b=S.b,e=b.e,IT={attack:"lashes out",heavy:"gathers its power for a crushing strike",brace:"prepares to defend"};
@@ -223,6 +227,7 @@ document.addEventListener("click",ev=>{
   else if(a==="lane"){lane(i)}
   else if(a==="core"){core(i)}
   else if(a==="bnext"){S.bi++;S.sc=S.bi>=5?15:11;render()}
+  else if(a==="news"){S.sc=-3;render()}
   else if(a==="adm"){S.sc=-2;render()}
   else if(a==="aq"){quickKill()}
   else if(a==="aaw"){awaken()}
@@ -444,7 +449,7 @@ function startSuper(){
   e.max=e.hp;intent(e);
   S.mv=null;S.b={e,dr:3,echo:!!S.void,end:null,log:["“I challenge you, noob!!”"]};S.sc=17;render();
 }
-const ASALT="e698c8851c5701e829844cc8bd695438",AHASH="9b7d2f4e4f1b2cfe302ee439f9399cc33849ecb0bda7f08c07bc11b243341a53",AITER=200000;
+const ASALT="e698c8851c5701e829844cc8bd695438",AHASH="9b7d2f4e4f1b2cfe302ee439f9399cc33849ecb0bda7f08c07bc11b243341a53",PHASH="be4feebd693113c343351a27bfff303935c6286e8f94768524deb50b4c8df863",AITER=200000;
 let ADM=false,AFAIL=0,ALOCK=0;
 async function hashCode(c){
   const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveBits"]);
@@ -458,21 +463,20 @@ async function tryAdm(){
   if(Date.now()<ALOCK){m.textContent="Too many wrong codes. Please wait a moment.";return}
   if(!/^\d{6}$/.test(c)){m.textContent="Enter exactly 6 digits.";return}
   m.textContent="Checking...";
-  let own=false;
-  try{const u=typeof claude!=="undefined"?await Promise.race([claude.use("user"),new Promise(r=>setTimeout(()=>r(null),4000))]):null;own=(await u?.isOwner?.())===true}catch(e){own=false}
-  if(!own){m.textContent="The admin panel is only for the game’s owner.";return}
   let ok=false;
-  try{ok=(await hashCode(c))===AHASH}catch(e){m.textContent="This browser can’t check the code here.";return}
+  try{const hh=await hashCode(c);ok=[AHASH,PHASH].includes(hh);if(ok)ROLE=hh===PHASH?"pac":"adm"}catch(e){m.textContent="This browser can’t check the code here.";return}
   if(ok){ADM=true;AFAIL=0;render()}
   else{AFAIL++;i.value="";if(AFAIL>=5){ALOCK=Date.now()+30000;AFAIL=0;m.textContent="Too many wrong codes. Locked for 30 seconds."}else m.textContent="Wrong code."}
 }
 function admView(){
   const app=document.getElementById("app");
   if(!ADM){app.innerHTML=`${dots()}<h2>Admin panel</h2><p class="sub">Enter the 6-digit admin code.</p><div class="card"><input id="ac" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="6 digits" aria-label="Admin code"><div class="log" id="am" aria-live="polite"></div><div class="opts"><button data-a="aunlock">Unlock</button><button class="alt" data-a="aback">Back</button></div></div>`;return}
-  app.innerHTML=`${dots()}<h2>Admin panel</h2><p class="sub">Unlocked</p><div class="card"><p>Turn powers on or off. They appear in an admin box under the battle buttons during fights.</p>${[["qd","Game: quick enemy death","Type the target’s name and win in one second."],["aw","3 awakenings","Awaken up to 3 times instead of once."],["mps","Move panel swap","Change your moves, up to 5 changes."],["gj","Gojo","Borrow all of Gojo’s moves for 60 seconds."],["inf","Infinite health","Your health never drops in fights, dodging and the escape."]].map(([k,t,d])=>`<label style="display:block;margin:0 0 12px"><input type="checkbox" data-p="${k}" ${AP[k]?"checked":""}><b>${t}</b><br><span class="sub" style="margin:0">${d}</span></label>`).join("")}<div class="opts"><button data-a="aback">Back to title (stay unlocked)</button><button class="alt" data-a="alock">Lock and go back</button></div></div>`;
+  app.innerHTML=`${dots()}<h2>Admin panel</h2><p class="sub">Unlocked</p><div class="card"><p class="sub">${ROLE==="pac"?"Public admin code: Quick death 5 uses, 3 move changes, Gojo 30 seconds.":"Full admin access."}</p><p>Turn powers on or off. They appear in an admin box under the battle buttons during fights.</p>${[["qd","Game: quick enemy death","Type the target’s name and win in one second."],["aw","3 awakenings","Awaken up to 3 times instead of once."],["mps","Move panel swap","Change your moves, up to 5 changes."],["gj","Gojo","Borrow all of Gojo’s moves for 60 seconds."],["inf","Infinite health","Your health never drops in fights, dodging and the escape."]].map(([k,t,d])=>`<label style="display:block;margin:0 0 12px"><input type="checkbox" data-p="${k}" ${AP[k]?"checked":""}><b>${t}</b><br><span class="sub" style="margin:0">${d}</span></label>`).join("")}<div class="opts"><button data-a="aback">Back to title (stay unlocked)</button><button class="alt" data-a="alock">Lock and go back</button></div></div>`;
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ac")tryAdm()});
 const AP={qd:true,aw:true,mps:true,gj:true,inf:false};
+let ROLE="adm";
+const lim=()=>ROLE==="pac"?{qd:5,mps:3,gj:30}:{qd:Infinity,mps:5,gj:60};
 let GI=0;
 const DEF=["strike","guard","drain","echo"],SLN={strike:"Strike",guard:"Guard",drain:"Drain",echo:"Echo"};
 const ALTM={blaze:{l:"Blaze",s:"10 damage"},heal:{l:"Heal",s:"heal 8"},stun:{l:"Stun",s:"3 dmg, skips turn"},pierce:{l:"Pierce",s:"7 damage"}};
@@ -494,6 +498,8 @@ function quickKill(){
   if(!i||!m||!b||b.end)return;
   const t=i.value.trim().toLowerCase(),n=b.e.name.toLowerCase();
   if(t.length<3||!(n.includes(t)||t.includes(n))){m.textContent="No target by that name.";return}
+  if((S.qk||0)>=lim().qd){m.textContent="Quick death limit reached ("+lim().qd+" uses).";return}
+  S.qk=(S.qk||0)+1;
   m.textContent="Target locked...";
   setTimeout(()=>{if(S.b!==b||b.end)return;b.e.hp=0;b.end="win";b.log=[`${b.e.name} is erased in an instant. Hollow drinks the ${b.e.aw}.`];S.mv={k:"burst",n:"Quick death"};render()},1000);
 }
@@ -505,13 +511,13 @@ function awaken(){
 }
 function summon(){
   if(!S.b||S.b.end)return;
-  S.gj=Date.now()+60000;clearInterval(GI);
+  S.gj=Date.now()+lim().gj*1000;clearInterval(GI);
   GI=setInterval(()=>{
     const t=document.getElementById("gjt"),r=Math.max(0,Math.ceil((S.gj-Date.now())/1000));
     if(t)t.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
     if(r<=0){clearInterval(GI);S.gj=0;S.six=false;if(S.b&&!S.b.end){S.mv=null;S.b.log=["Gojo leaves. His moves fade."];render()}}
   },500);
-  S.mv=null;S.b.log=["Gojo arrives on the battlefield! You can borrow all his moves for 60 seconds."];render();
+  S.mv=null;S.b.log=["Gojo arrives on the battlefield! You can borrow all his moves for "+lim().gj+" seconds."];render();
 }
 function patchSlots(){
   document.querySelectorAll(".acts button").forEach((bt,i)=>{const k=S.sl&&S.sl[i];if(k&&k!==DEF[i]&&ALTM[k]){bt.dataset.a=k;bt.disabled=false;bt.innerHTML=`${ALTM[k].l}<small>${ALTM[k].s}</small>`}});
@@ -520,13 +526,13 @@ function admBattle(){
   const b=S.b;if(!ADM||!b||b.end)return;
   S.sl=S.sl||DEF.slice();
   let h=`<div class="card" id="adm" style="margin-top:12px"><b>Admin powers</b>`;
-  if(AP.qd)h+=`<div style="margin-top:10px">Quick enemy death</div><input id="qn" placeholder="Type your target’s name" autocomplete="off" aria-label="Target name"><div class="opts"><button data-a="aq">Defeat target</button></div><div class="log" id="qm"></div>`;
+  if(AP.qd)h+=`<div style="margin-top:10px">Quick enemy death${ROLE==="pac"?` (${Math.max(0,lim().qd-(S.qk||0))} left)`:""}</div><input id="qn" placeholder="Type your target’s name" autocomplete="off" aria-label="Target name"><div class="opts"><button data-a="aq">Defeat target</button></div><div class="log" id="qm"></div>`;
   if(AP.aw)h+=`<div class="opts"><button class="alt" data-a="aaw" ${(S.al||0)>=3?"disabled":""}>Awaken (${S.al||0}/3)</button></div>`;
-  if(AP.mps)h+=`<div style="margin-top:12px">Move panel swap: ${5-(S.mc||0)} changes left</div><div class="grid" style="margin-top:6px">${DEF.map((d,i)=>`<select data-slot="${i}" aria-label="Move slot ${i+1}" ${(S.mc||0)>=5?"disabled":""}>${[d,...Object.keys(ALTM)].map(k=>`<option value="${k}" ${S.sl[i]===k?"selected":""}>${(ALTM[k]||{l:SLN[k]}).l}</option>`).join("")}</select>`).join("")}</div>`;
+  if(AP.mps)h+=`<div style="margin-top:12px">Move panel swap: ${lim().mps-(S.mc||0)} changes left</div><div class="grid" style="margin-top:6px">${DEF.map((d,i)=>`<select data-slot="${i}" aria-label="Move slot ${i+1}" ${(S.mc||0)>=lim().mps?"disabled":""}>${[d,...Object.keys(ALTM)].map(k=>`<option value="${k}" ${S.sl[i]===k?"selected":""}>${(ALTM[k]||{l:SLN[k]}).l}</option>`).join("")}</select>`).join("")}</div>`;
   if(AP.gj){
     const r=Math.max(0,Math.ceil(((S.gj||0)-Date.now())/1000));
     if(r>0)h+=`<div style="margin-top:12px">Gojo is here: <b id="gjt">${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}</b> left</div><div class="grid" style="margin-top:8px">${[["gx_blue","Lapse Blue"],["gx_red","Reversal Red"],["gx_purple","Hollow Purple"],["gx_void","Infinite Void"],["gx_flash","Black Flash"],["gx_eyes","Six Eyes"]].map(([a,l])=>`<button class="alt" data-a="${a}">${l}</button>`).join("")}</div>`;
-    else h+=`<div class="opts"><button class="alt" data-a="agj">Summon Gojo (60s)</button></div>`;
+    else h+=`<div class="opts"><button class="alt" data-a="agj">Summon Gojo (${lim().gj}s)</button></div>`;
   }
   document.getElementById("app").insertAdjacentHTML("beforeend",h+"</div>");
   if(AP.mps)patchSlots();
@@ -535,13 +541,23 @@ document.addEventListener("change",e=>{
   const t=e.target,ds=t.dataset||{};
   if(ds.p){AP[ds.p]=t.checked}
   else if(ds.slot!==undefined&&ds.slot!==""){
-    const i=+ds.slot;if((S.mc||0)>=5){render();return}
+    const i=+ds.slot;if((S.mc||0)>=lim().mps){render();return}
     S.sl=S.sl||DEF.slice();
     if(S.sl[i]!==t.value){S.sl[i]=t.value;S.mc=(S.mc||0)+1}
     S.mv=null;render();
   }
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="qn")quickKill()});
+const NEWS=[
+{v:"Soon",t:"Something is coming",teaser:true,i:["A new color is on its way to World of Powers. Stay tuned."]},
+{v:"v1.5",t:"News tab and admin powers",i:["New News tab shows what’s new in the game.","Admin panel (needs a code): quick enemy death, 3 awakenings, move panel swap, Gojo mode and infinite health.","A public admin code exists with limits: 5 quick deaths, 3 move changes and 30 seconds of Gojo."]},
+{v:"v1.4",t:"Gojo’s moves",i:["Lapse Blue pulls space inward like a black hole.","Reversal Red is the opposite: space bursts outward.","Hollow Purple, Domain Expansion: Infinite Void, Black Flash and Six Eyes."]},
+{v:"v1.3",t:"Animated scenes and moves",i:["Every scene is now an animated illustration with a spotlight, moon, skyline and characters.","Every move you use shows its own effect.","Some hero names change how your hero looks. Try a few!"]},
+{v:"v1.2",t:"Boss mode",i:["Fall into the dark hole and face five bosses: a fire dog, a lightning plant cat, a poisoned kraken, a dirty love sandworm and a burning steel bot.","Escape the collapsing hole by tapping the golden button.","Meet the God of the Underworld. Lose, and Hollow awakens as Void."]},
+{v:"v1.0",t:"World of Powers begins",i:["Ten color powers, ten leaders, and you, the hero with the black power: Hollow.","Every leader awakens mid-fight into a stronger form. Garnet gets Reversal Red and Marin gets Lapse Blue, a black hole."]}];
+function newsView(){
+  document.getElementById("app").innerHTML=`${dots()}${band("#3a4a6a","News","dust")}<h2>What’s new</h2><div class="card">${NEWS.map((n,i)=>`<h3 style="margin:${i?"18px":"0"} 0 6px;font-size:1.05rem">${n.teaser?`<span class="mys"></span>`:n.v+": "}${n.t}${NEWS.findIndex(x=>!x.teaser)===i?` <b style="font-size:.7rem;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:99px;margin-left:6px">NEW</b>`:""}</h3><ul style="margin:0;padding-left:20px">${n.i.map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")}<div class="opts"><button data-a="aback">Back to title</button></div></div>`;
+}
 fresh();render();
 </script>
 </body>

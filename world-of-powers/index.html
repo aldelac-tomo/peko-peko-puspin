@@ -179,7 +179,7 @@ function render(){
   if(S.sc===-3){newsView();return}
   if(S.sc===-2){admView();return}
   if(S.sc===-1){
-    app.innerHTML=`${dots()}<h1>World of Powers</h1><p class="sub">Ten colors. Ten leaders. One hero with no color.</p><div class="card"><p>Name your hero:</p><input id="nm" maxlength="16" placeholder="Ash" aria-label="Hero name"><div class="opts"><button data-a="begin">Begin</button><button class="alt" data-a="boss">Boss mode: the dark hole</button><button class="alt" data-a="news">News: what’s new</button></div></div>`;return;
+    app.innerHTML=`${dots()}<h1>World of Powers</h1><p class="sub">Ten colors. Ten leaders. One hero with no color.</p><div class="card"><p>Name your hero:</p><input id="nm" maxlength="16" placeholder="Ash" aria-label="Hero name"><div class="opts"><button data-a="begin">Begin</button><button class="alt" data-a="boss">Boss mode: the dark hole</button><button class="alt" data-a="news">News: what’s new</button><button class="alt" data-a="adm">Admin panel${ADM?"":" (locked)"}</button></div></div>`;return;
   }
   if(S.b){
     const b=S.b,e=b.e,IT={attack:"lashes out",heavy:"gathers its power for a crushing strike",brace:"prepares to defend"};

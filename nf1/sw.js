@@ -1,5 +1,5 @@
 // Neko Flap offline cache. Bump VERSION whenever you upload a new index.html.
-const VERSION = 'neko-flap1-site-1';
+const VERSION = 'neko-flap1-site-2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
